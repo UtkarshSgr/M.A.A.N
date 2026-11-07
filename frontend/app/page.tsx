@@ -1,11 +1,25 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ShieldCheck, Search, Store, Smartphone } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 
 export default function Home() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const query = searchQuery.trim();
+    if (query) {
+      router.push(`/audit?q=${encodeURIComponent(query)}`);
+    } else {
+      router.push('/audit');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-emerald-200">
       <Navbar />
@@ -27,17 +41,28 @@ export default function Home() {
         </p>
 
         {/* Unified Search/Verify Bar */}
-        <div className="max-w-xl mx-auto bg-white p-2 rounded-xl shadow-sm border border-slate-200 flex items-center mb-16">
-          <Search className="w-5 h-5 text-slate-400 ml-3" />
+        <form
+          onSubmit={handleSearch}
+          action="/audit"
+          method="GET"
+          className="max-w-xl mx-auto bg-white p-2 rounded-xl shadow-sm border border-slate-200 flex items-center mb-16 focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500 transition-all"
+        >
+          <Search className="w-5 h-5 text-slate-400 ml-3 shrink-0" />
           <input
             type="text"
+            name="q"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Enter Hologram ID, Serial No, or QR Token..."
-            className="flex-grow h-12 px-4 focus:outline-none text-zinc-900 bg-transparent"
+            className="flex-grow h-12 px-4 focus:outline-none text-zinc-900 bg-transparent text-sm sm:text-base"
           />
-          <button className="h-12 px-6 bg-emerald-500 text-white rounded-lg font-medium hover:bg-emerald-600 transition-colors">
+          <button
+            type="submit"
+            className="h-12 px-6 bg-emerald-500 text-white rounded-lg font-medium hover:bg-emerald-600 transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1 shadow-xs"
+          >
             Verify &rarr;
           </button>
-        </div>
+        </form>
 
         {/* Three Pillar Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">

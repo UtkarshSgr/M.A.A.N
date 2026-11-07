@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
     QrCode,
     Search,
@@ -28,6 +29,9 @@ const COMMON_ISSUES = [
 type CommonIssue = typeof COMMON_ISSUES[number];
 
 export default function CitizenPublicAudit() {
+    const searchParams = useSearchParams();
+    const queryParam = searchParams.get('q') || searchParams.get('query') || searchParams.get('id');
+
     const [activeTab, setActiveTab] = useState<'scan' | 'manual'>('scan');
     const [inputValue, setInputValue] = useState('');
 
@@ -45,6 +49,20 @@ export default function CitizenPublicAudit() {
     // Toast and Ticket State
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [ticketNumber, setTicketNumber] = useState<string | null>(null);
+
+    // Handle initial query from URL search parameters (e.g. from homepage search bar)
+    useEffect(() => {
+        if (queryParam) {
+            setActiveTab('manual');
+            setInputValue(queryParam);
+            const upper = queryParam.toUpperCase();
+            if (upper.includes('TAMPER') || upper.includes('FAIL') || upper.includes('8839201') || upper.includes('INVALID')) {
+                handleVerify('tampered');
+            } else {
+                handleVerify('valid');
+            }
+        }
+    }, [queryParam]);
 
     // Auto-dismiss toast after 5 seconds
     useEffect(() => {
@@ -105,6 +123,9 @@ export default function CitizenPublicAudit() {
         setResultState(null);
         setInputValue('');
         setIsModalOpen(false);
+        if (typeof window !== 'undefined' && window.location.search) {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
     };
 
     const handleSubmitComplaint = (e?: React.FormEvent) => {

@@ -1,7 +1,7 @@
 "use client";
 
-import React from 'react';
-import { Scale, ArrowLeft } from 'lucide-react';
+import React, { Suspense } from 'react';
+import { Scale, ArrowLeft, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import CitizenPublicAudit from '../../components/CitizenPublicAudit';
 
@@ -21,7 +21,14 @@ export default function CitizenAuditPage() {
 
       {/* Main Container */}
       <main className="max-w-2xl mx-auto py-12 px-4 sm:px-6">
-        <CitizenPublicAudit />
+        <Suspense fallback={
+          <div className="flex items-center justify-center py-20 text-slate-400 gap-2">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+            <span>Loading verification...</span>
+          </div>
+        }>
+          <CitizenPublicAudit />
+        </Suspense>
       </main>
     </div>
   );
