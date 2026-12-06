@@ -5,12 +5,16 @@ out/
 dist/
 build/
 __pycache__/
+.pytest_cache/
 *.pyc
 *.pyo
 venv/
+.venv/
 .env
 .env.local
 .DS_Store
 *.log
+*.db
+backend/uploads/
 .dart_tool/
 .flutter-plugins

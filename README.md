@@ -40,8 +40,8 @@ Traditionally, enforcement and compliance under the **Legal Metrology Act, 2009*
 * **3-Layer Hardware Binding Check:** Cross-verifies the physical chassis serial, security foil hologram, and cryptographic QR token against the central ledger in real time.
 * **Anomaly & Tamper Reporting:** Flags expired calibration certificates or mismatched hardware bindings immediately.
 
-### 2. 🏪 Trader Self-Service & Merchant Desk (`/login`, `/register`, `/dashboard`)
-* **Dual-Flow Trader Authentication (`TraderLogin`):**
+### 2. 🏪 Trader Self-Service & Merchant Desk (`/login`, `/register`, `/dashboard`, `/portal`)
+* **Dual-Flow Trader Authentication (`TraderAuthCard`):**
   * **Sign In & Business Registration Tabs:** Seamless switching between existing merchant sign-in and new business onboarding.
   * **Format-Validated Identifiers:** Built-in GSTIN format verification alongside mobile-linked 6-digit OTP authentication and assisted Digital Seva (VLE) access.
 * **Rule 27 Compliance Dashboard:** Enables shop owners to declare weighing assets, track statutory re-verification cadences under Rule 27, view official notices, and settle automated **e-Challans**.
@@ -88,39 +88,35 @@ Traditionally, enforcement and compliance under the **Legal Metrology Act, 2009*
 
 <pre>
 M.A.A.N/
-├── backend/                        # FastAPI Verification Engine & PostgreSQL Models
+├── backend/                        # FastAPI Verification Engine & PostgreSQL/SQLite Models
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── router.py           # Aggregated API router preserving all route prefixes
+│   │   │   └── routes/             # Domain-grouped route handlers (audit, auth, merchant, lmo)
+│   │   ├── core/                   # Config, security helpers, and async DB session setup
+│   │   ├── models/                 # SQLAlchemy ORM models
+│   │   ├── schemas/                # Pydantic request/response schemas
+│   │   └── services/               # MPE engine, Rule 27 FSM, fee engine & 3-layer hardware binding
+│   ├── tests/                      # Unit tests for MPE, Rule 27 & Twelfth Schedule engines
+│   └── main.py                     # FastAPI entrypoint
 ├── docs/                           # Architecture diagrams, statutory references & assets
 └── frontend/                       # Next.js (App Router) TypeScript Web Application
-    ├── app/
-    │   ├── audit/                  # Citizen Public Audit & 3-layer receipt view
-    │   ├── dashboard/              # Trader Self-Service & Rule 27 compliance desk
-    │   ├── fonts/                  # Local web font configurations
-    │   ├── inspector/              # LMO Field Client (Private Route)
-    │   │   ├── login/              # Dedicated LMO officer authentication
-    │   │   │   └── page.tsx
-    │   │   └── page.tsx            # Field enforcement, reticle scanner & spot e-Challan UI
-    │   ├── login/                  # Trader / Shop Access & Business Registration
-    │   │   └── page.tsx            # GSTIN validation & 6-digit OTP verification flow
-    │   ├── portal/                 # Unified role-based portal redirection
-    │   ├── register/               # New merchant & weighing asset registration
-    │   ├── verify/                 # Direct QR Token / Hologram ID lookup route
-    │   ├── globals.css             # Global Tailwind directives & accessibility themes
-    │   ├── icon.png                # Application branding icon
-    │   ├── layout.tsx              # Root App Router layout & metadata
-    │   ├── Navbar.tsx              # Government header bar (Text scaling, Locale, Nav)
-    │   └── page.tsx                # Landing page with Hero verification & module cards
-    ├── components/
-    │   ├── inspector/              # LMO field inspection & optical scanner modules
-    │   ├── ui/                     # Reusable atomic UI primitives
-    │   ├── CitizenPublicAudit.tsx  # Interactive public verification widget
-    │   ├── Hero.tsx                # Hero search bar (Hologram ID, Serial No, QR Token)
-    │   └── Navbar.tsx              # Top navigation & Trader / Field Desk quick links
-    ├── hooks/                      # Custom React state & verification hooks
-    ├── lib/                        # MPE tolerance utilities, API helpers & constants
-    ├── public/                     # Static assets, emblems & sample QR payloads
-    ├── next.config.mjs             # Next.js build configuration
-    ├── package.json                # Frontend dependencies & scripts
-    └── postcss.config.mjs          # PostCSS & Tailwind CSS pipeline
+    ├── public/                     # Static assets & emblems
+    └── src/
+        ├── app/                    # Thin App Router routes, layouts & wrappers
+        │   ├── audit/              # Citizen Public Audit route
+        │   ├── dashboard/          # Trader Self-Service & Rule 27 compliance desk
+        │   ├── inspector/          # LMO Field Client & officer login routes
+        │   ├── login/              # Trader / Shop Access & GSTIN/OTP flow
+        │   ├── portal/             # Trader Self-Service Portal route
+        │   ├── register/           # Multi-step weighing asset registration wizard
+        │   └── verify/[token]/     # Direct QR Token verification route
+        ├── components/
+        │   ├── ui/                 # Reusable atomic UI primitives (Button, Card, Badge, Input, Modal)
+        │   └── features/           # Domain-grouped components (audit, auth, dashboard, layout, lmo)
+        ├── hooks/                  # Custom React state & auth hooks
+        ├── lib/                    # API client, validators, constants & utilities
+        └── types/                  # Shared TypeScript interfaces and types
 </pre>
 
 ---
@@ -148,6 +144,7 @@ cd M.A.A.N
 ### 2. Start the Next.js Frontend
 <pre>
 cd frontend
+cp .env.example .env.local   # optional: defaults to http://127.0.0.1:8000
 npm install
 npm run dev
 </pre>
@@ -156,8 +153,9 @@ Open **`http://localhost:3000`** in your browser to explore the Citizen Audit ba
 ### 3. Start the FastAPI Backend *(Optional)*
 <pre>
 cd ../backend
-python3 -m venv venv
-source venv/bin/activate
+cp .env.example .env         # optional: defaults to local SQLite (maan.db)
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 </pre>

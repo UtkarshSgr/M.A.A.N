@@ -11,10 +11,11 @@ Statutory Cadences & Invalidation Rules:
 - Rule 27(4): Immediate Revocation if repaired or mechanically/electronically adjusted prior to statutory due date.
 """
 
+import calendar
+import math
 from datetime import datetime, timezone, timedelta
 from enum import Enum
 from typing import Dict, Any, Optional
-import calendar
 
 class InstrumentCategory(str, Enum):
     # Rule 27(2)(a) - 24 Months
@@ -274,5 +275,4 @@ def math_ceil_quarters(days: int) -> int:
     if days <= 0:
         return 0
     # ~91.25 days per quarter; any part thereof constitutes a quarter
-    import math
     return max(1, math.ceil(days / 91.25))

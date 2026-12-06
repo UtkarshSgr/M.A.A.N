@@ -1,13 +1,14 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional, Any
 from pydantic import BaseModel, Field
 from app.services.mpe_engine import AccuracyClass, InspectionType
-from app.services.fee_engine import FeeCategory
+
 
 class MPECalculationRequest(BaseModel):
     accuracy_class: AccuracyClass = Field(..., description="NAWI Class I, II, III, or IIII/IV")
     load_mass: float = Field(..., gt=0, description="Test load applied in kg or grams")
     scale_interval_e: float = Field(..., gt=0, description="Verification scale interval 'e' in identical unit")
     inspection_type: InspectionType = Field(InspectionType.IN_SERVICE, description="INITIAL_VERIFICATION or IN_SERVICE")
+
 
 class MPECalculationResponse(BaseModel):
     accuracy_class: str
@@ -22,6 +23,7 @@ class MPECalculationResponse(BaseModel):
     inspection_type: str
     statutory_clause: str
 
+
 class TurningPointEvaluationRequest(BaseModel):
     accuracy_class: AccuracyClass = Field(..., description="NAWI Class I, II, III, or IIII/IV")
     load_mass: float = Field(..., gt=0, description="Test load applied L")
@@ -30,6 +32,7 @@ class TurningPointEvaluationRequest(BaseModel):
     scale_interval_e: float = Field(..., gt=0, description="Verification scale interval e")
     inspection_type: InspectionType = Field(InspectionType.IN_SERVICE, description="INITIAL_VERIFICATION or IN_SERVICE")
     zero_error: float = Field(0.0, description="Zero load error E0 if measured")
+
 
 class TurningPointEvaluationResponse(BaseModel):
     accuracy_class: str
@@ -49,10 +52,12 @@ class TurningPointEvaluationResponse(BaseModel):
     rule_reference: str
     formula_applied: str
 
+
 class ClassificationValidationRequest(BaseModel):
     accuracy_class: AccuracyClass = Field(..., description="NAWI Class I, II, III, or IIII/IV")
     scale_interval_e_grams: float = Field(..., gt=0, description="Verification scale interval 'e' in grams")
     capacity_max_grams: float = Field(..., gt=0, description="Max capacity in grams")
+
 
 class ClassificationValidationResponse(BaseModel):
     accuracy_class: str
@@ -61,6 +66,7 @@ class ClassificationValidationResponse(BaseModel):
     number_of_intervals_n: float
     is_statutorily_valid: bool
     statutory_criteria: str
+
 
 class FeeCalculationRequest(BaseModel):
     category: str = Field(..., description="Twelfth Schedule Category (e.g. NAWI_MECHANICAL_CLASS_III_IV, NAWI_ELECTRONIC_CLASS_I_II, COMMERCIAL_WEIGHTS)")
@@ -73,6 +79,7 @@ class FeeCalculationRequest(BaseModel):
     is_licensed_premises: bool = Field(False, description="Testing in premises of licensed manufacturer/repairer (exempt)")
     delay_quarters: int = Field(0, ge=0, description="Quarters of delay after expiry (50% penalty per quarter)")
     custom_th_cost: Optional[float] = Field(None, description="Transport & handling expenses (minimum Rs. 100)")
+
 
 class FeeCalculationResponse(BaseModel):
     category: str
